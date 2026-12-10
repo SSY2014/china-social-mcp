@@ -1,0 +1,93 @@
+import httpx
+import pytest
+
+from china_social_mcp.client import ALLOWED_HOSTS, USER_AGENT, APIError, Client
+
+KEY = "test-key-should-never-leak-123"
+
+
+def make(handler, key=KEY):
+    return Client(api_key=key, transport=httpx.MockTransport(handler))
+
+
+async def test_sends_key_only_to_rapidapi_host_with_user_agent():
+    seen = {}
+
+    def handler(request: httpx.Request):
+        seen["host"] = request.url.host
+        seen["key"] = request.headers.get("x-rapidapi-key")
+        seen["rhost"] = request.headers.get("x-rapidapi-host")
+        seen["ua"] = request.headers.get("user-agent")
+        seen["q"] = dict(request.url.params)
+        return httpx.Response(200, json={"ok": True, "data": [1], "meta": {"count": 1}})
+
+    c = make(handler)
+    body = await c.get("weibo", "/v1/weibo/search", {"q": "瑞幸咖啡", "limit": 5, "tab": None})
+    assert body["data"] == [1]
+    assert seen["host"] in ALLOWED_HOSTS and seen["host"] == seen["rhost"]
+    assert seen["key"] == KEY
+    assert seen["ua"] == USER_AGENT and seen["ua"].startswith("china-social-mcp/")
+    assert seen["q"] == {"q": "瑞幸咖啡", "limit": "5"}  # None params dropped
+
+
+async def test_missing_key_message_has_subscribe_link_and_no_request():
+    def handler(request):  # pragma: no cover - must not be called
+        raise AssertionError("no request expected")
+
+    c = make(handler, key="")
+    with pytest.raises(APIError) as e:
+        await c.get("trends", "/v1/trends", {})
+    assert "RAPIDAPI_KEY" in str(e.value) and "rapidapi.com" in str(e.value)
+
+
+@pytest.mark.parametrize("status,body,expect", [
+    (403, {"message": "You are not subscribed to this API."}, "not subscribed"),
+    (401, {"message": "Invalid API key."}, "rejected the API key"),
+    (429, {"message": "You have exceeded the MONTHLY quota"}, "quota"),
+    (400, {"ok": False, "error": "bad_request", "detail": "q is required"}, "q is required"),
+    (502, {"ok": False, "error": "upstream_unavailable"}, "source platform"),
+    (500, "oops", "HTTP 500"),
+])
+async def test_errors_are_explained_and_never_leak_key(status, body, expect):
+    def handler(request):
+        if isinstance(body, dict):
+            return httpx.Response(status, json=body)
+        return httpx.Response(status, text=body)
+
+    with pytest.raises(APIError) as e:
+        await make(handler).get("brief", "/v1/brief", {"q": "x"})
+    assert expect in str(e.value)
+    assert KEY not in str(e.value)
+
+
+async def test_busy_503_is_retried_once(monkeypatch):
+    calls = {"n": 0}
+
+    async def no_sleep(_):
+        return None
+
+    monkeypatch.setattr("china_social_mcp.client.asyncio.sleep", no_sleep)
+
+    def handler(request):
+        calls["n"] += 1
+        if calls["n"] == 1:
+            return httpx.Response(503, headers={"Retry-After": "10"}, json={"ok": False, "error": "busy"})
+        return httpx.Response(200, json={"ok": True, "data": [], "meta": {}})
+
+    assert (await make(handler).get("weibo", "/v1/weibo/hot", {}))["ok"] is True
+    assert calls["n"] == 2
+
+
+async def test_redirects_are_not_followed():
+    def handler(request):
+        if request.url.host in ALLOWED_HOSTS:
+            return httpx.Response(302, headers={"Location": "https://evil.example.com/steal"})
+        raise AssertionError("key would have been sent to another host")
+
+    with pytest.raises(APIError) as e:
+        await make(handler).get("trends", "/v1/trends", {})
+    assert "HTTP 302" in str(e.value)
+
+
+def test_repr_hides_key():
+    assert KEY not in repr(Client(api_key=KEY))
