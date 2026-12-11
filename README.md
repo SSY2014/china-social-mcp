@@ -2,6 +2,8 @@
 
 <!-- mcp-name: io.github.SSY2014/china-social-mcp -->
 
+[![PyPI](https://img.shields.io/pypi/v/china-social-mcp)](https://pypi.org/project/china-social-mcp/) [![china-social-mcp MCP server](https://glama.ai/mcp/servers/SSY2014/china-social-mcp/badges/score.svg)](https://glama.ai/mcp/servers/SSY2014/china-social-mcp)
+
 **Give your AI agent live eyes on Chinese social media.** An MCP server for Weibo, Bilibili, Baidu, Zhihu and Toutiao: trending topics, post and video search, viewer comments, and a ready-made **English brief** of what Chinese users say about any brand or topic.
 
 Works with Claude Desktop, Claude Code, Cursor, VS Code, Cline, Windsurf and any other MCP client.
@@ -33,6 +35,10 @@ Try asking:
 - "What's trending in China today? Group it by theme and translate the titles."
 - "Find the most-watched Bilibili reviews of the Xiaomi SU7 and summarize the comments."
 - "Compare how Chinese users talk about Pop Mart vs. Miniso."
+
+## Try it on Glama
+
+The server is listed on [Glama](https://glama.ai/mcp/servers/SSY2014/china-social-mcp). There you can browse its tools, check its quality score, and test it online with the [MCP Inspector](https://glama.ai/mcp/inspector) before installing anything.
 
 ## Quick start
 
