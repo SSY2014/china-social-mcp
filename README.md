@@ -20,7 +20,7 @@ Agent:  (calls china_social_brief "瑞幸咖啡")
 
 | Tool | What it returns |
 |---|---|
-| `china_trending` | Live trending lists of Weibo, Baidu, Zhihu, Toutiao and Bilibili (rank, title, heat, link) |
+| `china_trending` | Live trending lists of Weibo, Baidu, Zhihu, Toutiao and Bilibili (rank, Chinese title + English translation, heat, link) |
 | `weibo_hot_search` | Weibo Hot Search (微博热搜) |
 | `weibo_search` | Recent Weibo posts for a keyword with likes, reposts, comments, images |
 | `bilibili_search` | Bilibili videos for a keyword with views, likes, danmaku, tags, creator |
@@ -56,6 +56,8 @@ The data comes from four APIs on RapidAPI. Each has a **free BASIC plan**. Rapid
 Your key is shown in the code snippet on any of those pages (`X-RapidAPI-Key`). One key works for all four.
 
 ### 2. Add the server to your client
+
+Using an AI coding assistant such as Cline? Ask it to install this server by following [llms-install.md](llms-install.md).
 
 You need [uv](https://docs.astral.sh/uv/) installed (`uvx` runs the server without a manual install).
 
@@ -114,6 +116,10 @@ Alternative without uv: `pip install china-social-mcp`, then use `"command": "ch
 - **Minimal dependencies**: `mcp` and `httpx` only. Releases are published from GitHub Actions with PyPI Trusted Publishing.
 
 See [SECURITY.md](SECURITY.md) to report a vulnerability.
+
+## Newsletter
+
+Every Monday, **China Social Pulse** turns this data into a short English briefing on what Chinese social media talked about. Subscribe free: <https://buttondown.com/chinasocialpulse>
 
 ## Pricing
 
