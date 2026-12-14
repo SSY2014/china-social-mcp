@@ -4,7 +4,7 @@
 
 [![PyPI](https://img.shields.io/pypi/v/china-social-mcp)](https://pypi.org/project/china-social-mcp/) [![china-social-mcp MCP server](https://glama.ai/mcp/servers/SSY2014/china-social-mcp/badges/score.svg)](https://glama.ai/mcp/servers/SSY2014/china-social-mcp)
 
-**Give your AI agent live eyes on Chinese social media.** An MCP server for Weibo, Bilibili, Baidu, Zhihu and Toutiao: trending topics, post and video search, viewer comments, and a ready-made **English brief** of what Chinese users say about any brand or topic.
+**Give your AI agent live eyes on Chinese social media.** An MCP server for Weibo, Bilibili, Baidu, Zhihu and Toutiao: trending topics, post and video search, viewer comments, a ready-made **English brief** of what Chinese users say about any brand or topic, and tools for **people visiting China**: a live travel pulse for any destination and a buzzword explainer.
 
 Works with Claude Desktop, Claude Code, Cursor, VS Code, Cline, Windsurf and any other MCP client.
 
@@ -27,14 +27,19 @@ Agent:  (calls china_social_brief "瑞幸咖啡")
 | `bilibili_comments` | Top viewer comments of a Bilibili video |
 | `bilibili_popular` | Bilibili Popular (B站热门) |
 | `china_social_brief` | English brief: summary, sentiment, key themes with translated quotes, business signals, caveats |
+| `china_explain` | What a Chinese buzzword, meme or trend means (躺平, city不city, Chinamaxxing): meaning, English equivalent, origin, current use, real translated examples with links |
+| `china_travel_pulse` | What Chinese social media says about a destination right now: crowds, tickets, closures, weather, prices, new spots and tips, with source links |
+| `china_visitor_videos` | Bilibili videos of visitors from outside mainland China at a destination, with English titles, summaries and links |
 
-Two prompts are included as well: **China brand check** and **What is trending in China**.
+Three prompts are included as well: **China brand check**, **What is trending in China** and **China trip check**.
 
 Try asking:
 
 - "What's trending in China today? Group it by theme and translate the titles."
 - "Find the most-watched Bilibili reviews of the Xiaomi SU7 and summarize the comments."
 - "Compare how Chinese users talk about Pop Mart vs. Miniso."
+- "I'm going to Harbin next week. What are people there saying right now about crowds and the weather?"
+- "What does 'city不city' mean, and why do foreigners say it?"
 
 ## Try it on Glama
 
@@ -50,8 +55,8 @@ The data comes from four APIs on RapidAPI. Each has a **free BASIC plan**. Rapid
 |---|---|
 | `china_trending` | [China Trends API](https://rapidapi.com/yangzhenguang1983/api/china-trends-api/pricing) |
 | `weibo_hot_search`, `weibo_search` | [Weibo API](https://rapidapi.com/yangzhenguang1983/api/weibo-api-search-hot-search/pricing) |
-| `bilibili_*` | [Bilibili Video API](https://rapidapi.com/yangzhenguang1983/api/bilibili-video-api-search-comments-popular/pricing) |
-| `china_social_brief` | [China Social Listening API](https://rapidapi.com/yangzhenguang1983/api/china-social-listening-api-english-market-brief2/pricing) |
+| `bilibili_*`, `china_visitor_videos` | [Bilibili Video API](https://rapidapi.com/yangzhenguang1983/api/bilibili-video-api-search-comments-popular/pricing) |
+| `china_social_brief`, `china_explain`, `china_travel_pulse` | [China Social Listening API](https://rapidapi.com/yangzhenguang1983/api/china-social-listening-api-english-market-brief2/pricing) |
 
 Your key is shown in the code snippet on any of those pages (`X-RapidAPI-Key`). One key works for all four.
 
@@ -104,8 +109,11 @@ Alternative without uv: `pip install china-social-mcp`, then use `"command": "ch
 ## Tips
 
 - **Chinese keywords give the best coverage**: 瑞幸咖啡 = Luckin Coffee, 小米汽车 = Xiaomi EV, 原神 = Genshin Impact, 泡泡玛特 = Pop Mart. Most agents translate automatically; the server instructions remind them.
-- `weibo_search` takes ~10–15 s and `china_social_brief` ~15–25 s for a new keyword. Repeated keywords are cached and return instantly.
+- `weibo_search` takes ~10–15 s; `china_social_brief`, `china_explain` and `china_travel_pulse` take ~15–25 s for a new keyword or destination. Repeated requests are cached and return instantly.
+- `china_travel_pulse` summarizes social posts, not official information. Political topics are out of scope for `china_explain`.
+- Behind a corporate proxy that inspects TLS? Since 0.2.0 the server uses your operating system's certificate store, so it works out of the box.
 - If a tool says the service is busy, retry after ~10 seconds.
+- **Scope:** business, consumer, tech, culture, entertainment and travel topics. Political, military, sovereignty and other sensitive topics are not supported; the API rejects such queries without collecting anything.
 
 ## Security and privacy
 

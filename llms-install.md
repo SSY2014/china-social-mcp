@@ -17,8 +17,8 @@ If they don't have one, tell them to:
 2. Subscribe to the free BASIC plan of the APIs they need. RapidAPI asks for a card on file, but BASIC is never billed.
    - Trending topics (`china_trending`): <https://rapidapi.com/yangzhenguang1983/api/china-trends-api/pricing>
    - Weibo (`weibo_hot_search`, `weibo_search`): <https://rapidapi.com/yangzhenguang1983/api/weibo-api-search-hot-search/pricing>
-   - Bilibili (`bilibili_search`, `bilibili_comments`, `bilibili_popular`): <https://rapidapi.com/yangzhenguang1983/api/bilibili-video-api-search-comments-popular/pricing>
-   - English brief (`china_social_brief`): <https://rapidapi.com/yangzhenguang1983/api/china-social-listening-api-english-market-brief2/pricing>
+   - Bilibili (`bilibili_search`, `bilibili_comments`, `bilibili_popular`, `china_visitor_videos`): <https://rapidapi.com/yangzhenguang1983/api/bilibili-video-api-search-comments-popular/pricing>
+   - English brief, buzzword explainer and travel pulse (`china_social_brief`, `china_explain`, `china_travel_pulse`): <https://rapidapi.com/yangzhenguang1983/api/china-social-listening-api-english-market-brief2/pricing>
 3. Copy the `X-RapidAPI-Key` value shown in the code snippet on any of those pages. One key works for all four APIs.
 
 ## 3. Add the server to the MCP settings
@@ -59,7 +59,9 @@ Call the tool `china_trending` with `{"platforms": ["weibo"], "limit": 3}`. A su
 | `not subscribed to ...` | Subscribe to the free BASIC plan of that API using the link in the message. |
 | `RapidAPI rejected the API key` | The key was copied incorrectly. Copy it again from RapidAPI. |
 | `... is busy right now` | Wait about 10 seconds and retry. |
+| `This API covers business, consumer, tech ...` | The query is out of scope (political, military or sovereignty topics). Do not retry; tell the user. |
 | `uvx: command not found` | Install uv (step 1), or use the pip alternative. |
+| `Could not reach RapidAPI (ConnectError)` on a corporate network | TLS inspection: upgrade with `uvx china-social-mcp@latest` (0.2.0+ uses the OS certificate store). If it persists, add `"SSL_CERT_FILE": "/etc/ssl/certs/ca-certificates.crt"` (or your OS CA bundle) to `env`. |
 
 Notes:
 - `weibo_search` takes about 10–15 s and `china_social_brief` about 15–25 s for a new keyword.

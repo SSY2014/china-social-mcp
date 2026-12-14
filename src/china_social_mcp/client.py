@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import asyncio
 import os
+import ssl
 from typing import Any
 
 import httpx
@@ -32,6 +33,15 @@ PRODUCTS: dict[str, dict[str, str]] = {
 ALLOWED_HOSTS = frozenset(p["host"] for p in PRODUCTS.values())
 
 USER_AGENT = f"china-social-mcp/{__version__} (+https://pypi.org/project/china-social-mcp/)"
+
+
+def _tls() -> ssl.SSLContext | bool:
+    """Verify TLS against the operating system's trust store, so corporate TLS-inspection CAs work out of the box."""
+    try:
+        import truststore
+        return truststore.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+    except Exception:  # noqa: BLE001  (truststore unavailable: fall back to certifi via httpx defaults)
+        return True
 
 
 def subscribe_url(product: str) -> str:
@@ -70,6 +80,11 @@ def _explain(r: httpx.Response, product: str) -> str:
         return f"The quota or rate limit of your {name} plan is reached. Wait, or upgrade at {url}."
     if s == 400:
         return f"Invalid parameters: {msg or 'bad request'}."
+    if s == 422:
+        return f"{msg or 'This topic is not covered by the API.'}"
+    if s == 404:
+        return (f"{msg or 'No recent public data was found.'} Try a nearby city, a better-known attraction, "
+                "or the Chinese name.")
     if s == 503:
         return f"{name} is busy right now. Retry in about 10 seconds."
     if s in (502, 504):
@@ -89,7 +104,7 @@ class Client:
 
     def _client(self) -> httpx.AsyncClient:
         if self._http is None:
-            self._http = httpx.AsyncClient(transport=self._transport, follow_redirects=False,
+            self._http = httpx.AsyncClient(transport=self._transport, follow_redirects=False, verify=_tls(),
                                            headers={"User-Agent": USER_AGENT})
         return self._http
 

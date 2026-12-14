@@ -5,7 +5,7 @@ from china_social_mcp import server
 from china_social_mcp.client import Client
 
 TOOLS = {"china_trending", "weibo_hot_search", "weibo_search", "bilibili_search", "bilibili_comments",
-         "bilibili_popular", "china_social_brief"}
+         "bilibili_popular", "china_social_brief", "china_explain", "china_travel_pulse", "china_visitor_videos"}
 
 
 @pytest.fixture
@@ -30,7 +30,7 @@ async def test_lists_all_tools_read_only():
 
 async def test_prompts_registered():
     names = {p.name for p in await server.mcp.list_prompts()}
-    assert {"china_brand_check", "china_trends_today"} <= names
+    assert {"china_brand_check", "china_trends_today", "china_trip_check"} <= names
 
 
 async def test_trending_joins_platforms_and_adds_notice(captured):
@@ -63,3 +63,14 @@ async def test_call_tool_through_mcp_layer_validates_ranges(captured):
         await server.mcp.call_tool("weibo_hot_search", {"limit": 500})
     out = await server.mcp.call_tool("weibo_hot_search", {"limit": 10})
     assert out is not None and captured[-1].url.params["limit"] == "10"
+
+
+async def test_visitor_tools_route_to_listing_hosts(captured):
+    await server.china_explain(term="city不city")
+    assert captured[-1].url.host == "china-social-listening-api-english-market-brief2.p.rapidapi.com"
+    assert captured[-1].url.path == "/v1/explain" and captured[-1].url.params["term"] == "city不city"
+    await server.china_travel_pulse(destination="Harbin")
+    assert captured[-1].url.path == "/v1/travel/pulse" and captured[-1].url.params["destination"] == "Harbin"
+    await server.china_visitor_videos(destination="张家界", limit=5)
+    assert captured[-1].url.host == "bilibili-video-api-search-comments-popular.p.rapidapi.com"
+    assert captured[-1].url.path == "/v1/travel/videos" and captured[-1].url.params["limit"] == "5"

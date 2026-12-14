@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "china-social": {
+      "command": "uvx",
+      "args": ["china-social-mcp"],
+      "env": {"RAPIDAPI_KEY": "your-rapidapi-key"}
+    }
+  }
+}

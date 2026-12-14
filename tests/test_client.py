@@ -46,6 +46,8 @@ async def test_missing_key_message_has_subscribe_link_and_no_request():
     (429, {"message": "You have exceeded the MONTHLY quota"}, "quota"),
     (400, {"ok": False, "error": "bad_request", "detail": "q is required"}, "q is required"),
     (502, {"ok": False, "error": "upstream_unavailable"}, "source platform"),
+    (422, {"ok": False, "error": "unsupported_topic", "detail": "Not covered by this API: politics."}, "Not covered"),
+    (404, {"ok": False, "error": "no_recent_data", "detail": "Not enough recent public posts."}, "nearby city"),
     (500, "oops", "HTTP 500"),
 ])
 async def test_errors_are_explained_and_never_leak_key(status, body, expect):
@@ -91,3 +93,10 @@ async def test_redirects_are_not_followed():
 
 def test_repr_hides_key():
     assert KEY not in repr(Client(api_key=KEY))
+
+
+def test_tls_uses_os_trust_store():
+    import ssl
+    from china_social_mcp.client import _tls
+    ctx = _tls()
+    assert isinstance(ctx, ssl.SSLContext) and ctx.verify_mode == ssl.CERT_REQUIRED and ctx.check_hostname

@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "china-social-mcp"
-version = "0.1.0"
+version = "0.2.0"
 description = "MCP server: live Chinese social media data (Weibo, Bilibili, Baidu, Zhihu, Toutiao) and English briefs for AI agents"
 readme = "README.md"
 license = "MIT"
@@ -22,6 +22,7 @@ classifiers = [
 dependencies = [
   "mcp>=2.3,<3",
   "httpx>=0.27,<1",
+  "truststore>=0.10",
 ]
 
 [project.optional-dependencies]
