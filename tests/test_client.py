@@ -100,3 +100,39 @@ def test_tls_uses_os_trust_store():
     from china_social_mcp.client import _tls
     ctx = _tls()
     assert isinstance(ctx, ssl.SSLContext) and ctx.verify_mode == ssl.CERT_REQUIRED and ctx.check_hostname
+
+
+async def test_not_subscribed_falls_back_to_all_in_one_listing():
+    trends = "china-trends-api.p.rapidapi.com"
+    listening = "china-social-listening-api-english-market-brief2.p.rapidapi.com"
+    seen = []
+
+    def handler(request: httpx.Request):
+        seen.append(request.url.host)
+        if request.url.host == trends:
+            return httpx.Response(403, json={"message": "You are not subscribed to this API."})
+        assert request.headers["X-RapidAPI-Host"] == listening
+        return httpx.Response(200, json={"ok": True, "data": {"weibo": []}})
+
+    c = Client(api_key="k", transport=httpx.MockTransport(handler))
+    body = await c.get("trends", "/v1/trends", {"platforms": "weibo"})
+    assert body["ok"] and seen == [trends, listening]
+    await c.get("trends", "/v1/trends", {})
+    assert seen[-1] == listening and len(seen) == 3  # remembered: no second try on the trends host
+
+
+async def test_not_subscribed_anywhere_points_to_one_subscription():
+    def handler(request: httpx.Request):
+        return httpx.Response(403, json={"message": "You are not subscribed to this API."})
+
+    c = Client(api_key="k", transport=httpx.MockTransport(handler))
+    with pytest.raises(APIError) as e:
+        await c.get("weibo", "/v1/weibo/hot", {})
+    msg = str(e.value)
+    assert "One free subscription unlocks every tool" in msg and "china-social-listening" in msg and "k" not in msg.split()
+
+
+async def test_missing_key_suggests_single_subscription():
+    with pytest.raises(APIError) as e:
+        await Client(api_key="").get("bilibili", "/v1/bilibili/popular", {})
+    assert "one subscription unlocks every tool" in str(e.value)

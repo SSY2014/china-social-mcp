@@ -74,3 +74,27 @@ async def test_visitor_tools_route_to_listing_hosts(captured):
     await server.china_visitor_videos(destination="张家界", limit=5)
     assert captured[-1].url.host == "bilibili-video-api-search-comments-popular.p.rapidapi.com"
     assert captured[-1].url.path == "/v1/travel/videos" and captured[-1].url.params["limit"] == "5"
+
+
+
+async def test_trending_without_key_uses_public_preview(monkeypatch):
+    seen = []
+
+    def handler(request: httpx.Request):
+        seen.append(request)
+        return httpx.Response(200, json={"preview": True, "fetched_at": "t", "notice": "Free preview.",
+                                         "subscribe": "https://rapidapi.com/x",
+                                         "data": {"weibo": [{"rank": i} for i in range(5)], "baidu": [{"rank": 1}]}})
+    monkeypatch.setattr(server, "client", Client(api_key="", transport=httpx.MockTransport(handler)))
+    res = await server.china_trending(platforms=["weibo"], limit=3)
+    assert res["preview"] and len(res["data"]["weibo"]) == 3 and list(res["data"]) == ["weibo"]
+    req = seen[-1]
+    assert req.url.path == "/preview/trends" and "x-rapidapi-key" not in {k.lower() for k in req.headers}
+
+
+async def test_other_tools_without_key_still_ask_for_key(monkeypatch):
+    from mcp.server.mcpserver.exceptions import ToolError
+    monkeypatch.setattr(server, "client", Client(api_key=""))
+    with pytest.raises(ToolError) as e:
+        await server.china_explain(term="city不city")
+    assert "one subscription unlocks every tool" in str(e.value)

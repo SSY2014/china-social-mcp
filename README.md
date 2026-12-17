@@ -41,24 +41,53 @@ Try asking:
 - "I'm going to Harbin next week. What are people there saying right now about crowds and the weather?"
 - "What does 'city不city' mean, and why do foreigners say it?"
 
+## Example outputs
+
+Real answers, trimmed (December 2026).
+
+**`china_travel_pulse` – "Harbin"**
+```json
+{"destination": "Harbin", "destination_zh": "哈尔滨",
+ "pulse": {"overview": "Harbin is in full winter-season mode: the 28th Ice and Snow World is being built and Yabuli's slopes are open.",
+           "signals": [{"category": "weather_season", "severity": "warning",
+                        "detail": "Posts report temperatures around minus 21°C; dress for severe cold.",
+                        "sources": [{"source": "weibo", "url": "https://m.weibo.cn/detail/…"}]},
+                       {"category": "crowds", "severity": "info",
+                        "detail": "Volga Manor is recommended as a less crowded, family-friendly alternative."}]},
+ "disclaimer": "Summarized from public Chinese social-media posts; not official information."}
+```
+
+**`china_explain` – "city不city"**
+```json
+{"term": "city不city",
+ "explanation": {"pinyin": "city bù city", "type": "meme",
+                 "meaning": "A playful bilingual catchphrase asking whether something feels urban, stylish or cosmopolitan.",
+                 "english_equivalent": "Is it city or not? / How very city is that?",
+                 "origin": "Spread around mid-2024 through foreign vloggers' videos in China; the first creator is unclear."},
+ "examples": [{"source": "weibo", "text_en": "Some winter atmosphere: Chaoyang is still too city.", "url": "https://m.weibo.cn/detail/…"}]}
+```
+
+**`china_trending` – Weibo**
+```json
+{"weibo": [{"rank": 1, "title": "坐飞机带充电宝要求再升级", "title_en": "Rules for bringing power banks on planes upgraded again", "hot_value": 1180425},
+           {"rank": 2, "title": "王楚钦孙颖莎WTT总决赛混双夺冠", "title_en": "Wang Chuqin and Sun Yingsha win mixed doubles title at WTT Finals", "hot_value": 884663}]}
+```
+
 ## Try it on Glama
 
 The server is listed on [Glama](https://glama.ai/mcp/servers/SSY2014/china-social-mcp). There you can browse its tools, check its quality score, and test it online with the [MCP Inspector](https://glama.ai/mcp/inspector) before installing anything.
 
 ## Quick start
 
-### 1. Get a RapidAPI key
+**No key yet?** The server starts without one: `china_trending` then returns a free preview (top 5 non-political trending topics per platform, with English titles), so you can try it right away. All other tools need a key.
 
-The data comes from four APIs on RapidAPI. Each has a **free BASIC plan**. RapidAPI asks for a card on file, but you are never billed on BASIC. Subscribe to the ones you need:
+### 1. Get a free RapidAPI key (about 2 minutes)
 
-| Tools | Subscribe (free BASIC plan) |
-|---|---|
-| `china_trending` | [China Trends API](https://rapidapi.com/yangzhenguang1983/api/china-trends-api/pricing) |
-| `weibo_hot_search`, `weibo_search` | [Weibo API](https://rapidapi.com/yangzhenguang1983/api/weibo-api-search-hot-search/pricing) |
-| `bilibili_*`, `china_visitor_videos` | [Bilibili Video API](https://rapidapi.com/yangzhenguang1983/api/bilibili-video-api-search-comments-popular/pricing) |
-| `china_social_brief`, `china_explain`, `china_travel_pulse` | [China Social Listening API](https://rapidapi.com/yangzhenguang1983/api/china-social-listening-api-english-market-brief2/pricing) |
+1. Create a free account at [rapidapi.com](https://rapidapi.com).
+2. Subscribe to the **free BASIC plan of the [China Social Listening API](https://rapidapi.com/yangzhenguang1983/api/china-social-listening-api-english-market-brief2/pricing)**. **This one subscription unlocks every tool** of this server (20 free calls per month, hard limit). RapidAPI asks for a card on file, but BASIC plans are never billed.
+3. Copy your key from the code snippet on that page (`X-RapidAPI-Key`).
 
-Your key is shown in the code snippet on any of those pages (`X-RapidAPI-Key`). One key works for all four.
+Need more volume for one kind of data? Each data source also has its own API with a bigger free plan: [China Trends](https://rapidapi.com/yangzhenguang1983/api/china-trends-api/pricing) (100 calls/month), [Weibo](https://rapidapi.com/yangzhenguang1983/api/weibo-api-search-hot-search/pricing), [Bilibili](https://rapidapi.com/yangzhenguang1983/api/bilibili-video-api-search-comments-popular/pricing). The server uses whichever of your subscriptions covers a tool. One key works for all of them.
 
 ### 2. Add the server to your client
 

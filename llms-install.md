@@ -12,14 +12,12 @@ Follow these steps to set up the `china-social` MCP server for the user. It is a
 
 The server needs the environment variable `RAPIDAPI_KEY`. Ask the user for their RapidAPI key. Never invent one, and never print it back in full.
 
-If they don't have one, tell them to:
+If they don't have one yet, you can still install the server without `RAPIDAPI_KEY`: `china_trending` then works as a free preview (top 5 topics per platform). For everything else, tell them to:
 1. Create a free account at rapidapi.com.
-2. Subscribe to the free BASIC plan of the APIs they need. RapidAPI asks for a card on file, but BASIC is never billed.
-   - Trending topics (`china_trending`): <https://rapidapi.com/yangzhenguang1983/api/china-trends-api/pricing>
-   - Weibo (`weibo_hot_search`, `weibo_search`): <https://rapidapi.com/yangzhenguang1983/api/weibo-api-search-hot-search/pricing>
-   - Bilibili (`bilibili_search`, `bilibili_comments`, `bilibili_popular`, `china_visitor_videos`): <https://rapidapi.com/yangzhenguang1983/api/bilibili-video-api-search-comments-popular/pricing>
-   - English brief, buzzword explainer and travel pulse (`china_social_brief`, `china_explain`, `china_travel_pulse`): <https://rapidapi.com/yangzhenguang1983/api/china-social-listening-api-english-market-brief2/pricing>
-3. Copy the `X-RapidAPI-Key` value shown in the code snippet on any of those pages. One key works for all four APIs.
+2. Subscribe to the free BASIC plan of the **China Social Listening API**: <https://rapidapi.com/yangzhenguang1983/api/china-social-listening-api-english-market-brief2/pricing>. This one subscription unlocks every tool of this server (20 free calls per month). RapidAPI asks for a card on file, but BASIC is never billed.
+3. Copy the `X-RapidAPI-Key` value shown in the code snippet on that page.
+
+(Optional: the separate China Trends, Weibo and Bilibili APIs have bigger free plans for heavy use of one data source. The same key works for all of them.)
 
 ## 3. Add the server to the MCP settings
 

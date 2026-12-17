@@ -31,6 +31,11 @@ PRODUCTS: dict[str, dict[str, str]] = {
               "slug": "china-social-listening-api-english-market-brief2", "name": "China Social Listening API"},
 }
 ALLOWED_HOSTS = frozenset(p["host"] for p in PRODUCTS.values())
+# Public, key-less preview of trending topics (top 5 per platform, non-political). No key is ever sent here.
+PREVIEW_URL = "https://68-183-179-30.sslip.io/preview/trends"
+
+# One subscription unlocks every tool: the China Social Listening listing also serves all other endpoints.
+ALL_IN_ONE = "brief"
 
 USER_AGENT = f"china-social-mcp/{__version__} (+https://pypi.org/project/china-social-mcp/)"
 
@@ -59,6 +64,16 @@ def _retry_after(r: httpx.Response) -> float:
         return 10.0
 
 
+def _not_subscribed(r: httpx.Response) -> bool:
+    if r.status_code not in (401, 403):
+        return False
+    try:
+        body = r.json()
+    except ValueError:
+        return False
+    return isinstance(body, dict) and "not subscribed" in str(body.get("message") or "").lower()
+
+
 def _explain(r: httpx.Response, product: str) -> str:
     name, url = PRODUCTS[product]["name"], subscribe_url(product)
     try:
@@ -71,8 +86,9 @@ def _explain(r: httpx.Response, product: str) -> str:
     low, s = msg.lower(), r.status_code
     if s in (401, 403):
         if "not subscribed" in low:
-            return (f"Your RapidAPI key is not subscribed to {name}. Subscribe to a plan (BASIC is free) at {url} "
-                    "and retry.")
+            return ("Your RapidAPI key is not subscribed. One free subscription unlocks every tool: subscribe to the "
+                    f"BASIC plan of the China Social Listening API at {subscribe_url(ALL_IN_ONE)} and retry "
+                    f"(or subscribe to {name} only: {url}).")
         if s == 401 or "invalid api key" in low or ("key" in low and "invalid" in low):
             return "RapidAPI rejected the API key. Check the RAPIDAPI_KEY environment variable."
         return f"Access to {name} was denied (HTTP {s}). Make sure your RapidAPI key is subscribed: {url}"
@@ -98,6 +114,7 @@ class Client:
         self._key = (api_key if api_key is not None else os.environ.get("RAPIDAPI_KEY", "")).strip()
         self._transport = transport
         self._http: httpx.AsyncClient | None = None
+        self._route: dict[str, str] = {}  # product -> listing that worked for this key (all-in-one fallback)
 
     def __repr__(self) -> str:  # never leak the key through repr()
         return f"Client(key={'set' if self._key else 'missing'})"
@@ -113,21 +130,36 @@ class Client:
             await self._http.aclose()
             self._http = None
 
-    async def get(self, product: str, path: str, params: dict[str, Any], timeout: float = 60) -> dict[str, Any]:
+    @property
+    def has_key(self) -> bool:
+        return bool(self._key)
+
+    async def preview(self, timeout: float = 20) -> dict[str, Any]:
+        """Free trending preview for users without a key (no headers with secrets are sent)."""
+        try:
+            r = await self._client().get(PREVIEW_URL, timeout=timeout)
+        except httpx.HTTPError as e:
+            raise APIError(f"Could not reach the free preview ({type(e).__name__}). Retry later, or set RAPIDAPI_KEY.") from None
+        if r.status_code != 200:
+            raise APIError(f"The free preview is unavailable right now (HTTP {r.status_code}). For full data, subscribe "
+                           f"to the free BASIC plan at {subscribe_url(ALL_IN_ONE)} and set RAPIDAPI_KEY.")
+        try:
+            body = r.json()
+        except ValueError:
+            raise APIError("The free preview returned an invalid response. Please retry.") from None
+        if not isinstance(body, dict):
+            raise APIError("The free preview returned an unexpected response. Please retry.")
+        return body
+
+    async def _request(self, product: str, path: str, query: dict[str, Any], timeout: float) -> httpx.Response:
         p = PRODUCTS[product]
-        if not self._key:
-            raise APIError("RAPIDAPI_KEY is not set. Create a free RapidAPI account, subscribe to the API you need "
-                           f"(BASIC plans are free), e.g. {subscribe_url(product)}, and put your key in the "
-                           "RAPIDAPI_KEY environment variable of this MCP server.")
         host = p["host"]
-        assert host in ALLOWED_HOSTS and path.startswith("/v1/")
-        url = f"https://{host}{path}"
+        assert host in ALLOWED_HOSTS
         headers = {"X-RapidAPI-Key": self._key, "X-RapidAPI-Host": host}
-        query = {k: v for k, v in params.items() if v is not None}
         r: httpx.Response | None = None
         for attempt in range(2):
             try:
-                r = await self._client().get(url, params=query, headers=headers, timeout=timeout)
+                r = await self._client().get(f"https://{host}{path}", params=query, headers=headers, timeout=timeout)
             except httpx.TimeoutException:
                 raise APIError(f"{p['name']} did not answer within {timeout:.0f} s. Please retry.") from None
             except httpx.HTTPError as e:
@@ -137,8 +169,26 @@ class Client:
                 continue
             break
         assert r is not None
+        return r
+
+    async def get(self, product: str, path: str, params: dict[str, Any], timeout: float = 60) -> dict[str, Any]:
+        p = PRODUCTS[product]
+        if not self._key:
+            raise APIError("RAPIDAPI_KEY is not set. Create a free RapidAPI account, subscribe to the free BASIC plan "
+                           f"of the China Social Listening API ({subscribe_url(ALL_IN_ONE)}; one subscription unlocks "
+                           "every tool), and put your key in the RAPIDAPI_KEY environment variable of this MCP server.")
+        assert path.startswith("/v1/")
+        query = {k: v for k, v in params.items() if v is not None}
+        routed = self._route.get(product, product)
+        r = await self._request(routed, path, query, timeout)
+        if _not_subscribed(r) and routed != ALL_IN_ONE:
+            # Not subscribed to this product's listing: the all-in-one listing serves the same endpoint.
+            alt = await self._request(ALL_IN_ONE, path, query, timeout)
+            if alt.status_code == 200 or not _not_subscribed(alt):
+                self._route[product] = ALL_IN_ONE
+                r, routed = alt, ALL_IN_ONE
         if r.status_code != 200:
-            raise APIError(_explain(r, product))
+            raise APIError(_explain(r, routed if not _not_subscribed(r) else product))
         try:
             body = r.json()
         except ValueError:
