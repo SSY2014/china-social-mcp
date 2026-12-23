@@ -30,7 +30,7 @@ async def test_lists_all_tools_read_only():
 
 async def test_prompts_registered():
     names = {p.name for p in await server.mcp.list_prompts()}
-    assert {"china_brand_check", "china_trends_today", "china_trip_check"} <= names
+    assert {"china_brand_check", "china_outbound_view", "china_trends_today", "china_trip_check"} <= names
 
 
 async def test_trending_joins_platforms_and_adds_notice(captured):

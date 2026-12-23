@@ -31,7 +31,7 @@ Agent:  (calls china_social_brief "瑞幸咖啡")
 | `china_travel_pulse` | What Chinese social media says about a destination right now: crowds, tickets, closures, weather, prices, new spots and tips, with source links |
 | `china_visitor_videos` | Bilibili videos of visitors from outside mainland China at a destination, with English titles, summaries and links |
 
-Three prompts are included as well: **China brand check**, **What is trending in China** and **China trip check**.
+Four prompts are included as well: **China brand check**, **How Chinese travelers see it** (how Chinese visitors and shoppers talk about a destination or brand abroad, e.g. a European city or wine region), **What is trending in China** and **China trip check**.
 
 Try asking:
 
@@ -160,7 +160,7 @@ Every Monday, **China Social Pulse** turns this data into a short English briefi
 
 ## No-code and batch runs: Apify Store
 
-Need the raw trending lists on a schedule, without an MCP client? **[China Hot Trends on Apify Store](https://apify.com/StevenYang2014/china-hot-trends)** returns Weibo, Baidu, Zhihu, Toutiao and Bilibili hot lists as one dataset (JSON/CSV/Excel), at $1 per 1,000 items. You can schedule it, or call it from Make, Zapier, n8n or the Apify MCP server.
+Need the raw trending lists on a schedule, without an MCP client? **[China Hot Trends on Apify Store](https://apify.com/StevenYang2014/china-hot-trends)** returns Douyin, Weibo, Baidu, Zhihu, Toutiao and Bilibili hot lists as one dataset (JSON/CSV/Excel), at $1 per 1,000 items. **[Weibo Search](https://apify.com/StevenYang2014/weibo-search)** returns public posts by keyword ($8 per 1,000 posts, no login, ordinary users anonymized). You can schedule both, or call them from Make, Zapier, n8n or the Apify MCP server.
 
 ## Pricing
 
