@@ -158,6 +158,10 @@ See [SECURITY.md](SECURITY.md) to report a vulnerability.
 
 Every Monday, **China Social Pulse** turns this data into a short English briefing on what Chinese social media talked about. Subscribe free: <https://buttondown.com/chinasocialpulse>
 
+## No-code and batch runs: Apify Store
+
+Need the raw trending lists on a schedule, without an MCP client? **[China Hot Trends on Apify Store](https://apify.com/StevenYang2014/china-hot-trends)** returns Weibo, Baidu, Zhihu, Toutiao and Bilibili hot lists as one dataset (JSON/CSV/Excel), at $1 per 1,000 items. You can schedule it, or call it from Make, Zapier, n8n or the Apify MCP server.
+
 ## Pricing
 
 The free BASIC plans are enough to try every tool. Paid plans for higher volumes are listed on each RapidAPI page linked above.
