@@ -1,3 +1,3 @@
 """MCP server for live Chinese social media data (Weibo, Bilibili, Baidu, Zhihu, Toutiao) via RapidAPI."""
 
-__version__ = "0.3.1"
+__version__ = "0.3.2"

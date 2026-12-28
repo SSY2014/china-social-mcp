@@ -136,3 +136,35 @@ async def test_missing_key_suggests_single_subscription():
     with pytest.raises(APIError) as e:
         await Client(api_key="").get("bilibili", "/v1/bilibili/popular", {})
     assert "one subscription unlocks every tool" in str(e.value)
+
+
+async def test_preview_retries_once_after_connect_error(monkeypatch):
+    calls = {"n": 0}
+
+    async def no_sleep(_):
+        return None
+
+    monkeypatch.setattr("china_social_mcp.client.asyncio.sleep", no_sleep)
+
+    def handler(request):
+        calls["n"] += 1
+        if calls["n"] == 1:
+            raise httpx.ConnectError("cold path", request=request)
+        return httpx.Response(200, json={"preview": True, "data": {}})
+
+    assert (await make(handler, key="").preview())["preview"] is True
+    assert calls["n"] == 2
+
+
+async def test_preview_gives_up_after_two_failures(monkeypatch):
+    async def no_sleep(_):
+        return None
+
+    monkeypatch.setattr("china_social_mcp.client.asyncio.sleep", no_sleep)
+
+    def handler(request):
+        raise httpx.ConnectError("down", request=request)
+
+    with pytest.raises(APIError) as e:
+        await make(handler, key="").preview()
+    assert "Could not reach the free preview" in str(e.value)

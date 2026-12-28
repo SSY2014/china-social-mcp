@@ -90,6 +90,12 @@ async def test_trending_without_key_uses_public_preview(monkeypatch):
     assert res["preview"] and len(res["data"]["weibo"]) == 3 and list(res["data"]) == ["weibo"]
     req = seen[-1]
     assert req.url.path == "/preview/trends" and "x-rapidapi-key" not in {k.lower() for k in req.headers}
+    assert res["newsletter"].endswith("https://buttondown.com/chinasocialpulse")
+
+
+async def test_trending_accepts_douyin(captured):
+    await server.china_trending(platforms=["douyin", "weibo"], limit=3)
+    assert captured[-1].url.params["platforms"] == "douyin,weibo"
 
 
 async def test_other_tools_without_key_still_ask_for_key(monkeypatch):

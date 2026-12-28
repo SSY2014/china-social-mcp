@@ -20,7 +20,7 @@ Agent:  (calls china_social_brief "瑞幸咖啡")
 
 | Tool | What it returns |
 |---|---|
-| `china_trending` | Live trending lists of Weibo, Baidu, Zhihu, Toutiao and Bilibili (rank, Chinese title + English translation, heat, link) |
+| `china_trending` | Live trending lists of Douyin, Weibo, Baidu, Zhihu, Toutiao and Bilibili (rank, Chinese title + English translation, heat, link) |
 | `weibo_hot_search` | Weibo Hot Search (微博热搜) |
 | `weibo_search` | Recent Weibo posts for a keyword with likes, reposts, comments, images |
 | `bilibili_search` | Bilibili videos for a keyword with views, likes, danmaku, tags, creator |

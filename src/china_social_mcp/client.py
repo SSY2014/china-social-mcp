@@ -136,10 +136,20 @@ class Client:
 
     async def preview(self, timeout: float = 20) -> dict[str, Any]:
         """Free trending preview for users without a key (no headers with secrets are sent)."""
-        try:
-            r = await self._client().get(PREVIEW_URL, timeout=timeout)
-        except httpx.HTTPError as e:
-            raise APIError(f"Could not reach the free preview ({type(e).__name__}). Retry later, or set RAPIDAPI_KEY.") from None
+        r: httpx.Response | None = None
+        for attempt in range(2):  # one automatic retry: a cold network path or a brief hiccup should not fail a first try
+            try:
+                r = await self._client().get(PREVIEW_URL, timeout=timeout)
+            except httpx.HTTPError as e:
+                if attempt == 0:
+                    await asyncio.sleep(1.5)
+                    continue
+                raise APIError(f"Could not reach the free preview ({type(e).__name__}). Retry later, or set RAPIDAPI_KEY.") from None
+            if r.status_code >= 500 and attempt == 0:
+                await asyncio.sleep(1.5)
+                continue
+            break
+        assert r is not None
         if r.status_code != 200:
             raise APIError(f"The free preview is unavailable right now (HTTP {r.status_code}). For full data, subscribe "
                            f"to the free BASIC plan at {subscribe_url(ALL_IN_ONE)} and set RAPIDAPI_KEY.")
